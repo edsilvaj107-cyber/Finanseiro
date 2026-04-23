@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Nexus Finance | Gestor Dual</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 20% 30%, #0a0f1e, #05070f);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        /* 🔵 BORDA NEON PRINCIPAL - EFEITO GLOW AZUL */
+        .container {
+            max-width: 700px;
+            width: 100%;
+            background: rgba(18, 25, 45, 0.75);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            padding: 1.8rem;
+            box-shadow: 0 0 0 3px rgba(0, 255, 255, 0.3), 0 0 0 6px rgba(0, 180, 255, 0.1), 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 210, 255, 0.4);
+            transition: box-shadow 0.25s ease;
+            border: 1px solid rgba(0, 255, 255, 0.25);
+        }
+
+        .container:hover {
+            box-shadow: 0 0 0 3px rgba(0, 230, 250, 0.6), 0 0 0 8px rgba(0, 200, 255, 0.2), 0 25px 45px rgba(0, 0, 0, 0.6), 0 0 28px #00ccff80;
+        }
+
+        /* Navegação futurista */
+        .nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+            background: rgba(0, 0, 0, 0.35);
+            padding: 0.4rem;
+            border-radius: 3rem;
+            margin-bottom: 2rem;
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(0, 255, 255, 0.2);
+        }
+
+        .tab {
+            flex: 1;
+            text-align: center;
+            padding: 0.75rem 0.5rem;
+            font-weight: 700;
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            border-radius: 2rem;
+            transition: all 0.2s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            color: #a0b3d9;
+            background: transparent;
+        }
+
+        .tab.active {
+            background: #00e0ff20;
+            color: #9effff;
+            text-shadow: 0 0 6px cyan;
+            box-shadow: 0 0 8px rgba(0, 255, 255, 0.4);
+            border-bottom: none;
+            backdrop-filter: blur(8px);
+        }
+
+        .content-section {
+            display: none;
+            animation: fadeUp 0.3s ease-out;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h2 {
+            font-size: 1.7rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #c0faff, #2ad4ff);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.3px;
+        }
+
+        /* Cards neon suave */
+        .resumo {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: rgba(12, 20, 30, 0.65);
+            backdrop-filter: blur(8px);
+            padding: 1.2rem 0.5rem;
+            border-radius: 1.5rem;
+            text-align: center;
+            font-weight: 700;
+            color: white;
+            border: 1px solid rgba(0, 255, 255, 0.3);
+            transition: all 0.2s;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+        }
+
+        .card.receitas {
+            border-bottom: 3px solid #2ecc71;
+            box-shadow: 0 6px 14px rgba(46, 204, 113, 0.15);
+        }
+        .card.despesas {
+            border-bottom: 3px solid #e74c3c;
+            box-shadow: 0 6px 14px rgba(231, 76, 60, 0.15);
+        }
+        .card.saldo-total {
+            grid-column: span 2;
+            background: linear-gradient(145deg, #0a1428, #071126);
+            border: 1px solid #0af0ff;
+            box-shadow: 0 0 12px rgba(0, 230, 255, 0.3);
+        }
+
+        .card span {
+            font-size: 1.6rem;
+            font-weight: 800;
+            display: block;
+            margin-top: 6px;
+            letter-spacing: 1px;
+        }
+
+        /* Formulário com estilo glassmorph */
+        .form-group {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 1.2rem;
+            border-radius: 1.5rem;
+            margin-bottom: 1.2rem;
+            border: 1px solid rgba(0, 255, 255, 0.2);
+        }
+
+        .grid-inputs {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 12px 14px;
+            background: #0f1825;
+            border: 1px solid #2c405c;
+            border-radius: 1rem;
+            color: #edf4ff;
+            font-weight: 500;
+            outline: none;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        input:focus, select:focus {
+            border-color: #0af;
+            box-shadow: 0 0 6px #0af;
+        }
+
+        button {
+            background: linear-gradient(95deg, #0e2a3b, #05161f);
+            border: 1px solid #00ccff88;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #0e3a4e;
+            box-shadow: 0 0 10px cyan;
+            border-color: cyan;
+            transform: scale(0.98);
+        }
+
+        .btn-add {
+            background: linear-gradient(95deg, #1e5a6e, #0b3748);
+            margin-top: 0.5rem;
+            font-weight: bold;
+            color: white;
+            border-color: #5efff0;
+        }
+
+        .acoes-extra {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            margin-top: 0.2rem;
+        }
+
+        .btn-toggle, .btn-save, .btn-clear {
+            background: #111c2c;
+            border-color: #2f6080;
+        }
+
+        /* Modo Oculto (efeito criptografado neon) */
+        .oculto {
+            filter: blur(6px) brightness(0.7);
+            pointer-events: none;
+            user-select: none;
+            transition: 0.2s;
+        }
+
+        /* Lista de histórico futurista */
+        .lista-transacoes {
+            margin-top: 1rem;
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 6px;
+        }
+
+        .lista-transacoes::-webkit-scrollbar {
+            width: 5px;
+        }
+        .lista-transacoes::-webkit-scrollbar-track {
+            background: #121e2c;
+            border-radius: 10px;
+        }
+        .lista-transacoes::-webkit-scrollbar-thumb {
+            background: cyan;
+            border-radius: 10px;
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(10, 20, 32, 0.7);
+            backdrop-filter: blur(4px);
+            padding: 1rem;
+            margin-bottom: 10px;
+            border-radius: 1.2rem;
+            border-left: 6px solid;
+            transition: all 0.2s;
+            border: 1px solid rgba(0, 255, 255, 0.2);
+        }
+
+        .item.entrada {
+            border-left-color: #2ecc71;
+            background: linear-gradient(125deg, #0a231a10, #04151020);
+        }
+        .item.saida {
+            border-left-color: #e74c3c;
+            background: linear-gradient(125deg, #2e121210, #1f0c0810);
+        }
+
+        .info-item strong {
+            font-size: 1.05rem;
+            color: #f0f9ff;
+        }
+        .data-item {
+            font-size: 0.7rem;
+            color: #8bb3d0;
+            margin-top: 4px;
+        }
+
+        .btn-excluir {
+            background: transparent;
+            color: #ff8a7a;
+            border: none;
+            font-size: 1.6rem;
+            cursor: pointer;
+            width: auto;
+            padding: 0 8px;
+            transition: 0.1s;
+        }
+
+        .btn-excluir:hover {
+            color: red;
+            text-shadow: 0 0 6px red;
+            transform: scale(1.1);
+        }
+
+        .vazio {
+            text-align: center;
+            padding: 2rem;
+            background: #07121e70;
+            border-radius: 1.5rem;
+            color: #7c9bc0;
+            font-style: italic;
+        }
+
+        .valor-confidencial {
+            display: inline-block;
+            transition: filter 0.2s;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="nav-tabs">
+        <div class="tab active" data-aba="dashboard">📊 DASHBOARD</div>
+        <div class="tab" data-aba="historico">📜 HISTÓRICO</div>
+    </div>
+
+    <div id="dashboard" class="content-section active">
+        <h2>✨ Nexus Finance</h2>
+        <div class="resumo">
+            <div class="card receitas">💰 ENTRADAS<br><span id="resumo-entrada" class="valor-confidencial">0,00</span></div>
+            <div class="card despesas">💸 SAÍDAS<br><span id="resumo-saida" class="valor-confidencial">0,00</span></div>
+            <div class="card saldo-total">⚡ SALDO TOTAL<br><span id="resumo-total" class="valor-confidencial">0,00</span></div>
+        </div>
+
+        <div class="form-group">
+            <div class="grid-inputs">
+                <input type="text" id="desc" placeholder="📌 Ex: Salário, Ifood, Netflix" autocomplete="off">
+                <input type="date" id="data">
+            </div>
+            <div class="grid-inputs">
+                <input type="number" id="valor" placeholder="R$ 0,00" step="any">
+                <select id="tipo">
+                    <option value="entrada">➕ Entrada</option>
+                    <option value="saida">➖ Saída</option>
+                </select>
+            </div>
+            <button class="btn-add" id="btnAdicionar">+ ADICIONAR TRANSAÇÃO</button>
+        </div>
+
+        <div class="acoes-extra">
+            <button class="btn-toggle" id="btnOcultar">🔒 Ocultar Dados</button>
+            <button class="btn-save" id="btnSalvar">📁 Baixar (.txt)</button>
+            <button class="btn-clear" id="btnLimpar">🗑️ Limpar Tudo</button>
+        </div>
+    </div>
+
+    <div id="historico" class="content-section">
+        <h2>📋 Fluxo de Transações</h2>
+        <div class="lista-transacoes" id="lista"></div>
+    </div>
+</div>
+
+<script>
+    // --- DADOS PERSISTENTES ---
+    let transacoes = JSON.parse(localStorage.getItem('minhas_financas_v3')) || [];
+    let dadosOcultos = false;
+
+    // DOM elements
+    const descInput = document.getElementById('desc');
+    const valorInput = document.getElementById('valor');
+    const dataInput = document.getElementById('data');
+    const tipoSelect = document.getElementById('tipo');
+    const listaDiv = document.getElementById('lista');
+    const resumoEntrada = document.getElementById('resumo-entrada');
+    const resumoSaida = document.getElementById('resumo-saida');
+    const resumoTotal = document.getElementById('resumo-total');
+    const btnOcultar = document.getElementById('btnOcultar');
+    const btnSalvar = document.getElementById('btnSalvar');
+    const btnLimpar = document.getElementById('btnLimpar');
+    const btnAdicionar = document.getElementById('btnAdicionar');
+
+    // Data padrão = hoje
+    function setDefaultDate() {
+        if (!dataInput.value) {
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            dataInput.value = `${yyyy}-${mm}-${dd}`;
+        }
+    }
+    setDefaultDate();
+
+    // --- TABS (melhor sem event global)
+    const tabs = document.querySelectorAll('.tab');
+    const sections = {
+        dashboard: document.getElementById('dashboard'),
+        historico: document.getElementById('historico')
+    };
+
+    function mudarAba(abaId) {
+        tabs.forEach(tab => tab.classList.remove('active'));
+        const activeTab = Array.from(tabs).find(t => t.getAttribute('data-aba') === abaId);
+        if (activeTab) activeTab.classList.add('active');
+        
+        Object.keys(sections).forEach(key => {
+            sections[key].classList.remove('active');
+        });
+        sections[abaId].classList.add('active');
+    }
+
+    tabs.forEach(tab => {
+        tab.addEventListener('click', (e) => {
+            const aba = tab.getAttribute('data-aba');
+            if (aba === 'dashboard') mudarAba('dashboard');
+            else if (aba === 'historico') mudarAba('historico');
+        });
+    });
+
+    // --- ALTERNAR VISIBILIDADE (efeito blur neon)
+    function alternarVisibilidade() {
+        dadosOcultos = !dadosOcultos;
+        const lista = listaDiv;
+        const valoresResumo = document.querySelectorAll('.valor-confidencial');
+        
+        if (dadosOcultos) {
+            lista.classList.add('oculto');
+            valoresResumo.forEach(el => el.classList.add('oculto'));
+            btnOcultar.innerHTML = "🔓 Mostrar Dados";
+            btnOcultar.style.background = "#2a3b4e";
+        } else {
+            lista.classList.remove('oculto');
+            valoresResumo.forEach(el => el.classList.remove('oculto'));
+            btnOcultar.innerHTML = "🔒 Ocultar Dados";
+            btnOcultar.style.background = "#111c2c";
+        }
+    }
+
+    // --- Adicionar transação (com validação aprimorada)
+    function adicionarTransacao() {
+        let desc = descInput.value.trim();
+        let valor = parseFloat(valorInput.value);
+        let data = dataInput.value;
+        let tipo = tipoSelect.value;
+
+        if (!desc) {
+            alert("⚠️ Insira uma descrição (ex: Freelance, Conta de luz)");
+            return;
+        }
+        if (isNaN(valor) || valor <= 0) {
+            alert("⚠️ Valor inválido! Insira um número positivo.");
+            return;
+        }
+        if (!data) {
+            alert("📅 Selecione uma data válida.");
+            return;
+        }
+
+        const novaTransacao = {
+            id: Date.now() + Math.random() * 1000,
+            desc: desc,
+            valor: valor,
+            data: data,
+            tipo: tipo
+        };
+        transacoes.push(novaTransacao);
+        atualizarApp();
+
+        // Limpar campos
+        descInput.value = '';
+        valorInput.value = '';
+        setDefaultDate();  // mantém data atual como padrão após adicionar
+        descInput.focus();
+        
+        // feedback sutil
+        const btn = btnAdicionar;
+        const originalText = btn.innerText;
+        btn.innerText = "✓ Adicionado!";
+        setTimeout(() => { btn.innerText = originalText; }, 800);
+    }
+
+    // --- Excluir item
+    function excluirTransacao(id) {
+        if (confirm("❓ Remover esta transação permanentemente?")) {
+            transacoes = transacoes.filter(t => t.id !== id);
+            atualizarApp();
+        }
+    }
+
+    // --- Limpar tudo
+    function limparHistoricoCompleto() {
+        if (confirm("⚠️ ATENÇÃO: Isso apagará TODAS as transações. Essa ação não pode ser desfeita.")) {
+            transacoes = [];
+            atualizarApp();
+        }
+    }
+
+    // --- Salvar arquivo .txt com layout moderno
+    function salvarRelatorio() {
+        if (transacoes.length === 0) {
+            alert("📭 Nenhum dado para exportar. Adicione transações primeiro.");
+            return;
+        }
+        let dataAtual = new Date().toLocaleString('pt-BR');
+        let texto = `📀 RELATÓRIO NEXUS FINANCE 📀\n`;
+        texto += `▸ Gerado em: ${dataAtual}\n`;
+        texto += `══════════════════════════════════════\n`;
+        let totalEnt = 0, totalSai = 0;
+        transacoes.forEach(t => {
+            const valorFormat = t.valor.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+            if(t.tipo === 'entrada') totalEnt += t.valor;
+            else totalSai += t.valor;
+            texto += `📅 ${t.data.split('-').reverse().join('/')} | ${t.desc} | ${t.tipo === 'entrada' ? '💚 ENTRADA' : '❤️ SAÍDA'}: R$ ${valorFormat}\n`;
+        });
+        texto += `══════════════════════════════════════\n`;
+        texto += `📈 TOTAL ENTRADAS: R$ ${totalEnt.toLocaleString('pt-BR', {minimumFractionDigits: 2})}\n`;
+        texto += `📉 TOTAL SAÍDAS: R$ ${totalSai.toLocaleString('pt-BR', {minimumFractionDigits: 2})}\n`;
+        texto += `⚡ SALDO FINAL: R$ ${(totalEnt - totalSai).toLocaleString('pt-BR', {minimumFractionDigits: 2})}\n`;
+        texto += `✨ Proteção financeira com estilo neon ✨`;
+        
+        const blob = new Blob([texto], { type: 'text/plain' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `nexus_finance_${new Date().toISOString().slice(0,19).replace(/:/g, '-')}.txt`;
+        link.click();
+        URL.revokeObjectURL(link.href);
+    }
+
+    // --- ATUALIZAR INTERFACE COMPLETA (resumo, lista, localstorage)
+    function atualizarApp() {
+        // Ordenar: mais recentes primeiro (data descendente)
+        transacoes.sort((a, b) => new Date(b.data) - new Date(a.data));
+        
+        // Calcular totais
+        let totalEntrada = 0, totalSaida = 0;
+        transacoes.forEach(t => {
+            if (t.tipo === 'entrada') totalEntrada += t.valor;
+            else totalSaida += t.valor;
+        });
+        const saldoFinal = totalEntrada - totalSaida;
+        
+        // Atualizar resumo com formatação BR
+        resumoEntrada.innerText = totalEntrada.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+        resumoSaida.innerText = totalSaida.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+        resumoTotal.innerText = saldoFinal.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+        
+        // Renderizar lista de histórico
+        if (transacoes.length === 0) {
+            listaDiv.innerHTML = `<div class="vazio">✨ Nenhuma movimentação registrada. <br> ✨ Adicione sua primeira transação no Dashboard.</div>`;
+        } else {
+            let html = '';
+            transacoes.forEach(t => {
+                const classe = t.tipo === 'entrada' ? 'entrada' : 'saida';
+                const sinal = t.tipo === 'entrada' ? '+' : '−';
+                const valorFormat = t.valor.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+                const dataFormatada = t.data.split('-').reverse().join('/');
+                html += `
+                    <div class="item ${classe}">
+                        <div class="info-item">
+                            <strong>${escapeHtml(t.desc)}</strong>
+                            <span class="data-item">📆 ${dataFormatada}</span>
+                        </div>
+                        <span style="font-weight:600;">${sinal} R$ ${valorFormat} 
+                            <button class="btn-excluir" data-id="${t.id}">&times;</button>
+                        </span>
+                    </div>
+                `;
+            });
+            listaDiv.innerHTML = html;
+            
+            // Adicionar eventos de exclusão nos botões gerados dinamicamente
+            document.querySelectorAll('.btn-excluir').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const id = Number(btn.getAttribute('data-id'));
+                    excluirTransacao(id);
+                });
+            });
+        }
+        
+        // Salvar no localStorage
+        localStorage.setItem('minhas_financas_v3', JSON.stringify(transacoes));
+        
+        // Se o modo oculto estiver ativo, reaplicar classe de blur (importante para novos itens)
+        if (dadosOcultos) {
+            listaDiv.classList.add('oculto');
+            document.querySelectorAll('.valor-confidencial').forEach(el => el.classList.add('oculto'));
+        } else {
+            listaDiv.classList.remove('oculto');
+            document.querySelectorAll('.valor-confidencial').forEach(el => el.classList.remove('oculto'));
+        }
+    }
+    
+    // Função simples para evitar XSS
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+
+    // --- Event Listeners
+    btnAdicionar.addEventListener('click', adicionarTransacao);
+    btnOcultar.addEventListener('click', alternarVisibilidade);
+    btnLimpar.addEventListener('click', limparHistoricoCompleto);
+    btnSalvar.addEventListener('click', salvarRelatorio);
+    
+    // Enter para agilizar
+    const campos = [descInput, valorInput, dataInput, tipoSelect];
+    campos.forEach(campo => {
+        campo.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                adicionarTransacao();
+            }
+        });
+    });
+    
+    // Data default ao abrir se não tiver
+    if (!dataInput.value) setDefaultDate();
+    
+    // Inicializar aplicação
+    atualizarApp();
+    
+    // Adicionar efeito sutil na borda do container (interação extra)
+    const container = document.querySelector('.container');
+    setInterval(() => {
+        if (!dadosOcultos) {
+            container.style.boxShadow = `0 0 0 3px rgba(0, 230, 255, 0.4), 0 0 0 6px rgba(0, 180, 255, 0.15), 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 18px #0af`;
+            setTimeout(() => {
+                if (container) container.style.boxShadow = `0 0 0 3px rgba(0, 255, 255, 0.3), 0 0 0 6px rgba(0, 180, 255, 0.1), 0 20px 40px rgba(0, 0, 0, 0.5), 0 0 20px rgba(0, 210, 255, 0.4)`;
+            }, 400);
+        }
+    }, 3000);
+</script>
+</body>
+</html>
